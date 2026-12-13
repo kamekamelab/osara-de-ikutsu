@@ -10,12 +10,44 @@
   <script src="app.js" defer></script>
 </head>
 <body>
+<dialog id="class-home" aria-labelledby="class-title">
+<style>
+#class-home{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;margin:0;border:none;border-radius:0;background:#faf9f5;color:#223945;padding:0;overflow:auto;font:18px/1.55 system-ui,sans-serif}
+#class-home[open]{display:flex;flex-direction:column}
+#class-home .class-bar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;background:#e6f1f6;padding:10px 16px}
+#class-home button{box-sizing:border-box;background:white;color:#223945;border:2px solid #53646e;border-radius:14px;min-height:48px;width:auto;height:auto;padding:6px 15px;font:bold 18px/1.5 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:none}
+#class-home button:focus-visible,body button:focus-visible{outline:4px solid #1358a5;outline-offset:3px}
+#class-home .class-body{margin:auto;text-align:center;max-width:100%;padding:12px;box-sizing:border-box}
+#class-title{font-weight:800;font-size:clamp(26px,5.7vw,50px);line-height:1.35}
+#class-home .class-body p{margin:8px auto 18px;color:#334f5d;font-size:clamp(18px,3vw,23px)}
+#class-home #class-start{display:block;background:#fff0ad;min-height:68px;margin:0 auto 14px;width:min(355px,85vw);font-size:26px}
+@media(max-height:430px){#class-home .class-bar{padding:4px 12px}#class-home .class-body p{margin:2px auto 10px}#class-title{font-size:28px}}
+</style>
+<div class="class-bar"><button id="class-screen" type="button">全画面</button><button type="button" data-entry="settings">設定</button></div>
+<div class="class-body"><div id="class-title" role="heading" aria-level="1">おさらで いくつ？</div><p>すきな 絵を えらんで、かぞえよう。</p><button id="class-start" data-entry="start" type="button" autofocus>はじめる</button><button type="button" data-entry="sample">サンプル</button></div>
+</dialog>
+<script>
+window.classroomEntry=new Promise(resolve=>{
+ const home=document.getElementById('class-home'),screenButton=document.getElementById('class-screen');
+ home.showModal();home.oncancel=e=>e.preventDefault();
+ if(!document.fullscreenEnabled)screenButton.hidden=true;
+ screenButton.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{screenButton.textContent='全画面にできません'}};
+ document.addEventListener('fullscreenchange',()=>{screenButton.textContent=document.fullscreenElement?'全画面をおわる':'全画面'});
+ home.querySelectorAll('[data-entry]').forEach(b=>b.onclick=()=>{
+   if(!home.open)return;
+   const mode=b.dataset.entry;
+   document.documentElement.dataset.classMode=mode;
+   home.close();resolve(mode);
+ });
+});
+</script>
+
   <header class="header">
     <div class="brand">
       <span class="brand-icon" aria-hidden="true">◒</span>
       <h1>おさらで いくつ？</h1>
     </div>
-    <div class="header-actions"><button id="game-menu" type="button" class="secondary" hidden>えらびなおす</button></div>
+    <div class="header-actions"><button id="class-config" class="secondary" hidden>設定</button><button id="game-menu" type="button" class="secondary" hidden>えらびなおす</button></div>
   </header>
   <main>
     <section id="game-picker" class="game-picker" aria-labelledby="picker-heading">
@@ -69,7 +101,7 @@
     </section>
     <aside class="teacher" aria-label="教師用の設定">
       <details id="teacher-settings">
-        <summary>せんせい <span class="summary-mark" aria-hidden="true">⌄</span></summary>
+        <summary>設定 <span class="summary-mark" aria-hidden="true">⌄</span></summary>
         <div class="settings-body">
           <fieldset><legend>うごかしかた</legend><div class="interaction-switch">
             <button type="button" data-interaction="manual" aria-pressed="true">1つずつ タッチ</button>
@@ -205,5 +237,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <section><h3>User data</h3><p>This version does not register or save user photos, materials, personal information or lesson data.</p><details class="original-notice"><summary>Original Japanese notice</summary><div lang="ja"><p>現在の版には、利用者の写真・素材・個人情報・授業データを登録または保存する機能はありません。</p></div></details></section>
     </div>
   </dialog>
-</body>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ const config=document.getElementById('class-config'),settings=document.getElementById('teacher-settings');
+ const show=()=>{settings.open=true;settings.scrollIntoView({block:'start'});settings.querySelector('summary').focus({preventScroll:true})};
+ config.onclick=show;
+ document.getElementById('game-cards').addEventListener('click',()=>config.hidden=false);
+ document.getElementById('game-menu').addEventListener('click',()=>config.hidden=true);
+ document.addEventListener('click',e=>{if(settings.open&&!settings.contains(e.target)&&e.target!==config&&!e.target.closest('#change-settings,dialog'))settings.open=false});
+ window.classroomEntry.then(mode=>{
+  if(mode==='start'){document.getElementById('picker-heading').focus();return}
+  document.querySelector('.game-card').click();
+  if(mode==='settings')show();else document.getElementById('primary').click();
+ });
+});
+</script></body>
 </html>
