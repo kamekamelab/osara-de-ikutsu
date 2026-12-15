@@ -298,3 +298,7 @@ footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: s
 .font-license pre { font: inherit; font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 .font-license summary { font-size: 15px; padding-inline: 0; }
 .original-notice summary { font-size: 14px; padding-inline: 0; }
+
+/* Separation between related choice buttons, and before the unrelated help section. */
+.teacher :is(.mode-switch,.interaction-switch){gap:10px;}
+.teacher .motion-option{margin-block-end:12px;}
